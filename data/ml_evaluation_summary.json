@@ -1,0 +1,314 @@
+{
+  "dataset_overview": {
+    "raw_rows": 1545,
+    "deduplicated_rows": 1525,
+    "duplicates_removed": 20,
+    "valid_mechanical_rows": 1065,
+    "room_temp_rows": 721,
+    "unique_formulas": 630,
+    "unique_elements": 30,
+    "unique_dois": 265,
+    "year_min": 2004,
+    "year_max": 2019,
+    "rom_density_pearson_r": 0.99986,
+    "exp_vs_calc_density_pearson_r": 0.9846
+  },
+  "statistical_tests_room_temp": {
+    "yield_strength_mpa": {
+      "variable": "Límite Elástico - YS (MPa)",
+      "n_total": 721,
+      "kruskal_H": 196.789,
+      "kruskal_p": 1.8529628101218018e-43,
+      "epsilon_sq": 0.2733,
+      "posthoc": [
+        {
+          "Grupo A": "BCC (Cúbica Centrada en el Cuerpo)",
+          "Grupo B": "FCC (Cúbica Centrada en las Caras)",
+          "Mediana A": 1240.0,
+          "Mediana B": 372.0,
+          "Estadístico U": 26087.0,
+          "p_raw": 1.2741190211199376e-41,
+          "Tamaño Efecto (r_rb)": 0.854,
+          "p_holm": 1.2741190211199376e-41,
+          "p_ajustado (Holm)": 3.822357063359813e-41,
+          "Significativo (α=0.05)": "Sí"
+        },
+        {
+          "Grupo A": "BCC (Cúbica Centrada en el Cuerpo)",
+          "Grupo B": "Multifásica / Otra",
+          "Mediana A": 1240.0,
+          "Mediana B": 1129.4,
+          "Estadístico U": 40769.0,
+          "p_raw": 0.00018048494327913844,
+          "Tamaño Efecto (r_rb)": 0.197,
+          "p_holm": 0.00018048494327913844,
+          "p_ajustado (Holm)": 0.00018048494327913844,
+          "Significativo (α=0.05)": "Sí"
+        },
+        {
+          "Grupo A": "FCC (Cúbica Centrada en las Caras)",
+          "Grupo B": "Multifásica / Otra",
+          "Mediana A": 372.0,
+          "Mediana B": 1129.4,
+          "Estadístico U": 11355.0,
+          "p_raw": 7.709421438904153e-31,
+          "Tamaño Efecto (r_rb)": -0.629,
+          "p_holm": 7.709421438904153e-31,
+          "p_ajustado (Holm)": 1.5418842877808306e-30,
+          "Significativo (α=0.05)": "Sí"
+        }
+      ]
+    },
+    "specific_yield_strength": {
+      "variable": "Resistencia Específica (MPa·cm³/g)",
+      "n_total": 721,
+      "kruskal_H": 174.327,
+      "kruskal_p": 1.397863248355713e-38,
+      "epsilon_sq": 0.2421,
+      "posthoc": [
+        {
+          "Grupo A": "BCC (Cúbica Centrada en el Cuerpo)",
+          "Grupo B": "FCC (Cúbica Centrada en las Caras)",
+          "Mediana A": 143.44,
+          "Mediana B": 46.25,
+          "Estadístico U": 24910.5,
+          "p_raw": 3.445089049048107e-34,
+          "Tamaño Efecto (r_rb)": 0.77,
+          "p_holm": 3.445089049048107e-34,
+          "p_ajustado (Holm)": 1.0335267147144321e-33,
+          "Significativo (α=0.05)": "Sí"
+        },
+        {
+          "Grupo A": "BCC (Cúbica Centrada en el Cuerpo)",
+          "Grupo B": "Multifásica / Otra",
+          "Mediana A": 143.44,
+          "Mediana B": 153.54,
+          "Estadístico U": 34996.5,
+          "p_raw": 0.6055163757390403,
+          "Tamaño Efecto (r_rb)": 0.027,
+          "p_holm": 0.6055163757390403,
+          "p_ajustado (Holm)": 0.6055163757390403,
+          "Significativo (α=0.05)": "No"
+        },
+        {
+          "Grupo A": "FCC (Cúbica Centrada en las Caras)",
+          "Grupo B": "Multifásica / Otra",
+          "Mediana A": 46.25,
+          "Mediana B": 153.54,
+          "Estadístico U": 10909.0,
+          "p_raw": 3.3163156714551456e-32,
+          "Tamaño Efecto (r_rb)": -0.644,
+          "p_holm": 3.3163156714551456e-32,
+          "p_ajustado (Holm)": 6.632631342910291e-32,
+          "Significativo (α=0.05)": "Sí"
+        }
+      ]
+    },
+    "elongation_pct": {
+      "variable": "Elongación Total (%)",
+      "n_total": 472,
+      "kruskal_H": 65.658,
+      "kruskal_p": 5.5282127132165664e-15,
+      "epsilon_sq": 0.1394,
+      "posthoc": [
+        {
+          "Grupo A": "BCC (Cúbica Centrada en el Cuerpo)",
+          "Grupo B": "FCC (Cúbica Centrada en las Caras)",
+          "Mediana A": 19.0,
+          "Mediana B": 46.0,
+          "Estadístico U": 2610.0,
+          "p_raw": 6.42850341289578e-09,
+          "Tamaño Efecto (r_rb)": -0.486,
+          "p_holm": 6.42850341289578e-09,
+          "p_ajustado (Holm)": 1.285700682579156e-08,
+          "Significativo (α=0.05)": "Sí"
+        },
+        {
+          "Grupo A": "BCC (Cúbica Centrada en el Cuerpo)",
+          "Grupo B": "Multifásica / Otra",
+          "Mediana A": 19.0,
+          "Mediana B": 17.0,
+          "Estadístico U": 9552.0,
+          "p_raw": 0.932557156770515,
+          "Tamaño Efecto (r_rb)": 0.007,
+          "p_holm": 0.932557156770515,
+          "p_ajustado (Holm)": 0.932557156770515,
+          "Significativo (α=0.05)": "No"
+        },
+        {
+          "Grupo A": "FCC (Cúbica Centrada en las Caras)",
+          "Grupo B": "Multifásica / Otra",
+          "Mediana A": 46.0,
+          "Mediana B": 17.0,
+          "Estadístico U": 26550.5,
+          "p_raw": 1.1057095021114304e-14,
+          "Tamaño Efecto (r_rb)": 0.469,
+          "p_holm": 1.1057095021114304e-14,
+          "p_ajustado (Holm)": 3.317128506334291e-14,
+          "Significativo (α=0.05)": "Sí"
+        }
+      ]
+    }
+  },
+  "ml_evaluation": {
+    "phase_classification": {
+      "n_samples": 1525,
+      "n_unique_formulas": 630,
+      "classes": [
+        "BCC (Cúbica Centrada en el Cuerpo)",
+        "FCC (Cúbica Centrada en las Caras)",
+        "Multifásica / Otra"
+      ],
+      "guo_rule_3class_accuracy": 0.6177,
+      "guo_rule_3class_macro_f1": 0.6249,
+      "guo_single_phase_bcc_fcc_accuracy": 0.9767,
+      "extratrees_stratified_kfold_accuracy": 0.8761,
+      "extratrees_stratified_kfold_macro_f1": 0.8675,
+      "randomforest_groupkfold_accuracy": 0.7705,
+      "randomforest_groupkfold_macro_f1": 0.7406,
+      "extratrees_groupkfold_accuracy": 0.7777,
+      "extratrees_groupkfold_macro_f1": 0.7551,
+      "confusion_matrix_groupkfold": [
+        [
+          399,
+          1,
+          68
+        ],
+        [
+          0,
+          171,
+          92
+        ],
+        [
+          66,
+          112,
+          616
+        ]
+      ],
+      "top_features": [
+        {
+          "feature": "VEC",
+          "importance": 0.0755
+        },
+        {
+          "feature": "frac_Ni",
+          "importance": 0.0669
+        },
+        {
+          "feature": "Radio Atómico Promedio (Å)",
+          "importance": 0.0605
+        },
+        {
+          "feature": "frac_Fe",
+          "importance": 0.0464
+        },
+        {
+          "feature": "frac_Co",
+          "importance": 0.0462
+        },
+        {
+          "feature": "frac_Al",
+          "importance": 0.0419
+        },
+        {
+          "feature": "Temp. Fusión Teórica Tm (K)",
+          "importance": 0.0412
+        },
+        {
+          "feature": "Distorsión Reticular δ_r (%)",
+          "importance": 0.0402
+        },
+        {
+          "feature": "Módulo Young ROM (GPa)",
+          "importance": 0.04
+        },
+        {
+          "feature": "Entalpía de Mezcla ΔH_mix (kJ/mol)",
+          "importance": 0.0398
+        },
+        {
+          "feature": "Densidad Teórica ROM (g/cm³)",
+          "importance": 0.0385
+        },
+        {
+          "feature": "frac_Ti",
+          "importance": 0.0384
+        }
+      ]
+    },
+    "ys_regression": {
+      "n_samples": 1065,
+      "n_unique_formulas": 395,
+      "ridge_groupkfold": {
+        "r2": 0.594,
+        "mae_mpa": 274.29,
+        "rmse_mpa": 363.34
+      },
+      "randomforest_groupkfold": {
+        "r2": 0.6779,
+        "mae_mpa": 228.79,
+        "rmse_mpa": 323.59
+      },
+      "extratrees_groupkfold": {
+        "r2": 0.722,
+        "mae_mpa": 207.25,
+        "rmse_mpa": 300.64
+      },
+      "extratrees_standard_kfold": {
+        "r2": 0.8106,
+        "mae_mpa": 167.87,
+        "rmse_mpa": 248.16
+      },
+      "top_features": [
+        {
+          "feature": "Temperatura Homóloga (T/Tm)",
+          "importance": 0.1976
+        },
+        {
+          "feature": "Temperatura de Prueba (°C)",
+          "importance": 0.125
+        },
+        {
+          "feature": "test_Tracción (T)",
+          "importance": 0.1117
+        },
+        {
+          "feature": "VEC",
+          "importance": 0.0669
+        },
+        {
+          "feature": "test_Compresión (C)",
+          "importance": 0.058
+        },
+        {
+          "feature": "Distorsión Reticular δ_r (%)",
+          "importance": 0.0449
+        },
+        {
+          "feature": "proc_Pulvimetalurgia (Powder)",
+          "importance": 0.0338
+        },
+        {
+          "feature": "frac_Mo",
+          "importance": 0.0279
+        },
+        {
+          "feature": "Entropía de Mezcla (ΔS_mix / R)",
+          "importance": 0.0246
+        },
+        {
+          "feature": "Número de Elementos (N)",
+          "importance": 0.0215
+        },
+        {
+          "feature": "Entalpía de Mezcla ΔH_mix (kJ/mol)",
+          "importance": 0.0214
+        },
+        {
+          "feature": "Temp. Fusión Teórica Tm (K)",
+          "importance": 0.0185
+        }
+      ]
+    }
+  }
+}
