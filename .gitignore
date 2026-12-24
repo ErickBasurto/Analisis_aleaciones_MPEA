@@ -1,0 +1,25 @@
+# Entornos virtuales y paquetes de Python
+.venv/
+venv/
+ENV/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Caches de pruebas, notebooks y herramientas
+.pytest_cache/
+.ipynb_checkpoints/
+.mypy_cache/
+.ruff_cache/
+
+# Archivos temporales del sistema operativo e IDEs
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.tmp
+*.temp
+*.log
+.vscode/settings.json
+.idea/
