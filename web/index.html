@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MPEA Lab — Atlas Metalúrgico y Diseñador Virtual de Aleaciones</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Encabezado Superior -->
+    <header class="topbar">
+      <div class="brand-block">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none">
+            <polygon points="18,3 31,10.5 31,25.5 18,33 5,25.5 5,10.5" stroke="currentColor" stroke-width="2.2" fill="rgba(56,189,248,0.12)" />
+            <circle cx="18" cy="18" r="4.2" fill="#38BDF8" />
+            <circle cx="18" cy="5" r="2.3" fill="#F43F5E" />
+            <circle cx="29.5" cy="24.5" r="2.3" fill="#10B981" />
+            <circle cx="6.5" cy="24.5" r="2.3" fill="#F59E0B" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <h1>MPEA Lab</h1>
+            <span class="badge-pill subtle">Informática de Materiales</span>
+          </div>
+          <p class="brand-subtitle">Atlas Termodinámico, Selección de Ashby y Diseño Virtual de Aleaciones MPEA / HEA</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div id="engineStatusBadge" class="engine-badge" title="Estado del motor de inferencia">
+          <span class="status-dot"></span>
+          <span id="engineStatusText">Verificando motor...</span>
+        </div>
+        <button id="themeToggleBtn" class="btn-ghost" type="button" title="Alternar tema oscuro / claro">
+          <span id="themeToggleLabel">Modo Claro</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Navegación Principal por Pestañas -->
+    <nav class="main-tabs" role="tablist" aria-label="Módulos de MPEA Lab">
+      <button class="tab-btn active" data-tab="tab-ashby" role="tab" aria-selected="true">
+        <span class="tab-num">01</span> Atlas Ashby &amp; Termomecánica
+      </button>
+      <button class="tab-btn" data-tab="tab-hume" role="tab" aria-selected="false">
+        <span class="tab-num">02</span> Física Hume-Rothery &amp; Estadística
+      </button>
+      <button class="tab-btn" data-tab="tab-pareto" role="tab" aria-selected="false">
+        <span class="tab-num">03</span> Frontera Pareto, Radar &amp; Catálogo
+      </button>
+      <button class="tab-btn" data-tab="tab-designer" role="tab" aria-selected="false">
+        <span class="tab-num">04</span> Diseñador Virtual IA + Tabla Periódica
+      </button>
+      <button class="tab-btn" data-tab="tab-ml" role="tab" aria-selected="false">
+        <span class="tab-num">05</span> Validación ML (GroupKFold)
+      </button>
+    </nav>
+
+    <!-- Barra Global de Filtros (activa en pestañas de exploración 01, 02 y 03) -->
+    <section id="globalFilterBar" class="filter-bar" aria-label="Filtros interactivos del dataset">
+      <div class="filter-group">
+        <label for="filterPhase">Estructura Cristalina</label>
+        <select id="filterPhase">
+          <option value="ALL">Todas las estructuras (1,525)</option>
+          <option value="FCC (Cúbica Centrada en las Caras)">FCC — Cúbica Centrada en las Caras</option>
+          <option value="BCC (Cúbica Centrada en el Cuerpo)">BCC — Cúbica Centrada en el Cuerpo</option>
+          <option value="Multifásica / Otra">Multifásica / Intermetálica (B2, Laves)</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="filterFamily">Familia Metalúrgica</label>
+        <select id="filterFamily">
+          <option value="ALL">Todas las familias</option>
+          <option value="Refractaria (RHEA)">Refractaria (RHEA: Nb-Mo-Ta-W-Zr-Hf)</option>
+          <option value="Transición 3d + Al">Transición 3d + Al (Dúplex / B2)</option>
+          <option value="Metales de Transición 3d">Metales de Transición 3d (Co-Cr-Fe-Mn-Ni)</option>
+          <option value="Ligera / Baja Densidad">Ligera / Baja Densidad (&lt; 5.5 g/cm³)</option>
+          <option value="Híbrida / Especializada">Híbrida / Especializada</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="filterRegime">Régimen Térmico</label>
+        <select id="filterRegime">
+          <option value="ALL">Todas las temperaturas (-269 a 1600 °C)</option>
+          <option value="RT_STRICT">Solo Temp. Ambiente Controlada (20 – 30 °C)</option>
+          <option value="1. Criogénico (< 0 °C)">Criogénico (&lt; 0 °C)</option>
+          <option value="2. Ambiente (0 - 35 °C)">Ambiente Amplio (0 – 35 °C)</option>
+          <option value="3. Temperatura Media (36 - 600 °C)">Temperatura Media (36 – 600 °C)</option>
+          <option value="4. Alta Temperatura (> 600 °C)">Alta Temperatura (&gt; 600 °C)</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="filterTest">Modo de Ensayo</label>
+        <select id="filterTest">
+          <option value="ALL">Compresión + Tracción + Todos</option>
+          <option value="Compresión (C)">Solo Compresión (C)</option>
+          <option value="Tracción (T)">Solo Tracción (T)</option>
+        </select>
+      </div>
+
+      <div class="filter-group search-group">
+        <label for="filterSearch">Búsqueda Química / Elemento</label>
+        <input id="filterSearch" type="text" placeholder="Ej. Al0.5, Nb, CoCrFe, 10.1016..." autocomplete="off" />
+      </div>
+
+      <div class="filter-actions">
+        <button id="resetFiltersBtn" class="btn-secondary" type="button">Restablecer</button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PESTAÑA 01: ATLAS ASHBY & TERMOMECÁNICA                             -->
+    <!-- =================================================================== -->
+    <main id="tab-ashby" class="tab-panel active">
+      <div class="kpi-grid" id="kpiGrid">
+        <article class="kpi-card">
+          <span class="kpi-label">Ensayos Filtrados</span>
+          <strong class="kpi-value" id="kpiCount">—</strong>
+          <span class="kpi-meta" id="kpiFormulas">— fórmulas únicas</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Mediana Límite Elástico (σ<sub>y</sub>)</span>
+          <strong class="kpi-value accent-crimson" id="kpiMedianYS">—</strong>
+          <span class="kpi-meta" id="kpiIqrYS">Rango intercuartil: —</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Mediana Resistencia Específica</span>
+          <strong class="kpi-value accent-emerald" id="kpiMedianSpec">—</strong>
+          <span class="kpi-meta" id="kpiTopSpec">Máximo: —</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Ductilidad Mediana / T<sub>m</sub> Media</span>
+          <strong class="kpi-value accent-sky" id="kpiMedianElong">—</strong>
+          <span class="kpi-meta" id="kpiMeanTm">Fusión teórica media: —</span>
+        </article>
+      </div>
+
+      <div class="chart-grid-2">
+        <!-- Panel 1A: Mapa de Ashby -->
+        <section class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h2>Mapa de Selección de Materiales de Ashby (ρ vs. σ<sub>y</sub>)</h2>
+              <p>Haz clic sobre cualquier punto para inspeccionar la aleación o enviarla al comparador radar.</p>
+            </div>
+            <div class="panel-controls">
+              <label class="toggle-chip">
+                <input type="checkbox" id="toggleRefAlloys" checked />
+                <span>Aleaciones Comerciales</span>
+              </label>
+              <label class="toggle-chip">
+                <input type="checkbox" id="toggleIsoLines" checked />
+                <span>Guías σ<sub>y</sub>/ρ</span>
+              </label>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvasAshby"></canvas>
+          </div>
+          <div class="chart-legend" id="ashbyLegend">
+            <span><i class="dot fcc"></i> FCC</span>
+            <span><i class="dot bcc"></i> BCC</span>
+            <span><i class="dot multi"></i> Multifásica / Otra</span>
+            <span><i class="diamond-ref"></i> Referencia Comercial (Ti-6Al-4V, Inconel 718, 316L...)</span>
+          </div>
+        </section>
+
+        <!-- Panel 1B: Degradación Térmica Absoluta vs Homóloga -->
+        <section class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h2>Comportamiento Termomecánico y Escalamiento Homólogo</h2>
+              <p>Alterna entre temperatura absoluta (°C) y temperatura homóloga universal (T / T<sub>m</sub>).</p>
+            </div>
+            <div class="segmented-switch" role="group" aria-label="Eje térmico">
+              <button type="button" class="seg-btn active" data-thermal-axis="homologous">T / T<sub>m</sub> (Homóloga)</button>
+              <button type="button" class="seg-btn" data-thermal-axis="celsius">Temperatura (°C)</button>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvasThermal"></canvas>
+          </div>
+          <div class="chart-footnote">
+            La banda sombreada (<strong>T/T<sub>m</sub> &gt; 0.45</strong>) marca el inicio físico de difusión vacancia-asistida y ascenso de dislocaciones (<em>dislocation climb</em>).
+          </div>
+        </section>
+      </div>
+
+      <!-- Tarjeta Inspectora de Aleación Seleccionada -->
+      <section class="inspector-bar" id="alloyInspector">
+        <div class="inspector-main">
+          <span class="badge-pill" id="inspPhaseBadge">Selecciona un punto en las gráficas</span>
+          <h3 id="inspFormula">Haz clic en cualquier aleación experimental para ver su radiografía metalúrgica</h3>
+          <p id="inspMeta">Se mostrarán sus descriptores de Hume-Rothery, propiedades mecánicas, procesamiento y enlace directo al artículo original (DOI).</p>
+        </div>
+        <div class="inspector-metrics" id="inspMetrics"></div>
+        <div class="inspector-actions" id="inspActions" hidden>
+          <button type="button" id="btnAddToRadar" class="btn-primary">Comparar en Radar</button>
+          <button type="button" id="btnLoadInDesigner" class="btn-secondary">Simular en Diseñador IA</button>
+          <a id="inspDoiLink" href="#" target="_blank" rel="noopener noreferrer" class="btn-ghost">Abrir DOI ↗</a>
+        </div>
+      </section>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- PESTAÑA 02: FÍSICA DE HUME-ROTHERY & ESTADÍSTICA                    -->
+    <!-- =================================================================== -->
+    <section id="tab-hume" class="tab-panel" hidden>
+      <div class="chart-grid-2">
+        <section class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h2>Regla Electrónica de Estabilidad de Fases (VEC de Guo)</h2>
+              <p>Distribución empírica de la concentración de electrones de valencia frente a los umbrales críticos 6.87 y 8.00.</p>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvasVEC"></canvas>
+          </div>
+          <div class="chart-footnote">
+            Entre fases puras <strong>BCC</strong> y <strong>FCC</strong>, el criterio VEC alcanza <strong>97.7% de exactitud</strong>; las desviaciones ocurren por precipitación intermetálica (Laves/B2).
+          </div>
+        </section>
+
+        <section class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h2>Mapa Termodinámico de Zhang–Yang (δ<sub>r</sub> vs. ΔH<sub>mix</sub>)</h2>
+              <p>Ventana dorada de formación de solución sólida simple (δ<sub>r</sub> ≤ 6.6% y −15 ≤ ΔH<sub>mix</sub> ≤ 5 kJ/mol).</p>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvasZhang"></canvas>
+          </div>
+          <div class="chart-footnote">
+            Superar <strong>δ<sub>r</sub> &gt; 6.6%</strong> (átomos grandes como Zr, Hf, Ti) o <strong>ΔH<sub>mix</sub> &lt; −15 kJ/mol</strong> dispara compuestos intermetálicos de ultra-alta dureza.
+          </div>
+        </section>
+      </div>
+
+      <div class="chart-grid-2">
+        <section class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h2>Inferencia No Paramétrica a Temperatura Ambiente (20 – 30 °C)</h2>
+              <p>Prueba ómnibus de Kruskal-Wallis y comparaciones post-hoc de Mann-Whitney U con ajuste de Holm-Bonferroni.</p>
+            </div>
+          </div>
+          <div id="statsSummaryBox" class="stats-callout"></div>
+          <div class="table-scroll">
+            <table class="data-table compact" id="posthocTable">
+              <thead>
+                <tr>
+                  <th>Comparación Cristalográfica</th>
+                  <th>Mediana A</th>
+                  <th>Mediana B</th>
+                  <th>Estadístico U</th>
+                  <th>p ajustado (Holm)</th>
+                  <th>Tamaño Efecto (r<sub>rb</sub>)</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h2>Taxonomía por Familias Metalúrgicas y Sesgo de Ensayo</h2>
+              <p>Contraste cuantitativo de propiedades por familia química sobre la selección activa.</p>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table compact" id="familySummaryTable">
+              <thead>
+                <tr>
+                  <th>Familia Metalúrgica</th>
+                  <th>Ensayos</th>
+                  <th>ρ media (g/cm³)</th>
+                  <th>VEC medio</th>
+                  <th>δ<sub>r</sub> medio (%)</th>
+                  <th>T<sub>m</sub> media (°C)</th>
+                  <th>Mediana σ<sub>y</sub> (MPa)</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PESTAÑA 03: FRONTERA DE PARETO, RADAR & CATÁLOGO                    -->
+    <!-- =================================================================== -->
+    <section id="tab-pareto" class="tab-panel" hidden>
+      <div class="chart-grid-2">
+        <section class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h2>Frontera Matemática de Pareto (Optimización Multiobjetivo)</h2>
+              <p>Las estrellas doradas identifican las aleaciones óptimas no dominadas del espacio de diseño.</p>
+            </div>
+            <div class="segmented-switch">
+              <button type="button" class="seg-btn active" data-pareto-mode="rt">Temp. Ambiente: σ<sub>y</sub>/ρ vs. Ductilidad</button>
+              <button type="button" class="seg-btn" data-pareto-mode="ht">Alta Temp (≥800°C): σ<sub>y</sub> vs. Ligereza</button>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvasPareto"></canvas>
+          </div>
+        </section>
+
+        <section class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h2>Comparador Radar Multicriterio (Hasta 3 Aleaciones)</h2>
+              <p>Compara perfiles normalizados en 6 ejes físicos y mecánicos. Haz clic en cualquier tabla o gráfica para agregar.</p>
+            </div>
+            <button type="button" id="resetRadarBtn" class="btn-ghost">Cargar Arquetipos</button>
+          </div>
+          <div class="radar-layout">
+            <div class="canvas-wrap radar-canvas-wrap">
+              <canvas id="canvasRadar"></canvas>
+            </div>
+            <div id="radarChipsList" class="radar-chips"></div>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h2>Catálogo Experimental Enriquecido (<span id="catalogCountLabel">0</span> registros)</h2>
+            <p>Haz clic en cualquier encabezado para ordenar o exporta tu selección filtrada con descriptores Hume-Rothery en CSV.</p>
+          </div>
+          <div class="panel-controls">
+            <label class="toggle-chip">
+              <input type="checkbox" id="onlyParetoCheck" />
+              <span>Solo Nodos Pareto</span>
+            </label>
+            <button type="button" id="exportCsvBtn" class="btn-primary">Exportar Selección CSV ↓</button>
+          </div>
+        </div>
+        <div class="table-scroll tall">
+          <table class="data-table interactive-table" id="catalogTable">
+            <thead>
+              <tr>
+                <th data-sort="formula">Fórmula Química</th>
+                <th data-sort="family">Familia</th>
+                <th data-sort="phase">Estructura</th>
+                <th data-sort="temp_c">Temp (°C)</th>
+                <th data-sort="rho">ρ (g/cm³)</th>
+                <th data-sort="ys">σ<sub>y</sub> - YS (MPa) ↓</th>
+                <th data-sort="spec_ys">σ<sub>y</sub>/ρ (MPa·cm³/g)</th>
+                <th data-sort="elong">Elong (%)</th>
+                <th data-sort="vec">VEC</th>
+                <th data-sort="delta_r">δ<sub>r</sub> (%)</th>
+                <th data-sort="delta_h">ΔH<sub>mix</sub></th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="catalogTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PESTAÑA 04: DISEÑADOR VIRTUAL DE ALEACIONES (TABLA PERIÓDICA + IA)  -->
+    <!-- =================================================================== -->
+    <section id="tab-designer" class="tab-panel" hidden>
+      <div class="designer-grid">
+        <!-- Columna Izquierda: Tabla Periódica y Controles Estequiométricos -->
+        <section class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h2>Laboratorio Estequiométrico &amp; Tabla Periódica MPEA</h2>
+              <p>Selecciona elementos en la tabla periódica (30 elementos activos) o escribe directamente una fórmula libre.</p>
+            </div>
+          </div>
+
+          <div class="preset-bar">
+            <span class="preset-label">Arquetipos rápidos:</span>
+            <button type="button" class="chip-btn" data-preset="Co1 Cr1 Fe1 Mn1 Ni1" data-proc="Forjado / Deformado (Wrought)" data-temp="25" data-test="Tracción (T)">Cantor FCC (CoCrFeMnNi)</button>
+            <button type="button" class="chip-btn" data-preset="Al0.5 Co1 Cr1 Fe1 Ni1" data-proc="Fundición (Cast)" data-temp="25" data-test="Compresión (C)">Dúplex Al0.5CoCrFeNi</button>
+            <button type="button" class="chip-btn" data-preset="Al1 Co1 Cr1 Fe1 Ni1" data-proc="Fundición (Cast)" data-temp="25" data-test="Compresión (C)">BCC/B2 AlCoCrFeNi</button>
+            <button type="button" class="chip-btn" data-preset="Nb1 Mo1 Ta1 W1" data-proc="Fundición (Cast)" data-temp="1000" data-test="Compresión (C)">RHEA Senkov (1000 °C)</button>
+            <button type="button" class="chip-btn" data-preset="Ti1 Zr1 Hf1 Nb1 Ta1" data-proc="Fundición (Cast)" data-temp="25" data-test="Tracción (T)">RHEA Dúctil TiZrHfNbTa</button>
+            <button type="button" class="chip-btn" data-preset="Al1 Ti1 V1 Nb1 Zr0.5" data-proc="Recocido (Anneal)" data-temp="25" data-test="Compresión (C)">Ligera Refractaria AlTiVNbZr0.5</button>
+          </div>
+
+          <!-- Tabla Periódica Interactiva de 18 Columnas -->
+          <div id="periodicTableGrid" class="ptable-grid" aria-label="Tabla periódica interactiva de elementos MPEA"></div>
+          <div class="ptable-legend">
+            <span><i class="pt-swatch cat-3d"></i> Transición 3d</span>
+            <span><i class="pt-swatch cat-ref"></i> Refractarios</span>
+            <span><i class="pt-swatch cat-light"></i> Ligeros</span>
+            <span><i class="pt-swatch cat-other"></i> Metaloides / Otros MPEA</span>
+          </div>
+
+          <!-- Sliders dinámicos de composición molar -->
+          <div class="sliders-box">
+            <div class="sliders-header">
+              <strong>Proporciones Molares Activas</strong>
+              <button type="button" id="equiatomicBtn" class="btn-ghost small">Igualar a Equiatómica (1:1)</button>
+            </div>
+            <div id="elementSlidersContainer" class="element-sliders"></div>
+          </div>
+
+          <!-- Entrada de fórmula manual + Condiciones de proceso -->
+          <form id="virtualForm" class="virtual-controls">
+            <div class="form-row full">
+              <label for="inputFormula">Fórmula Estequiométrica (editable directamente)</label>
+              <div class="formula-input-group">
+                <input id="inputFormula" type="text" value="Al0.5 Co1 Cr1 Fe1 Ni1" spellcheck="false" required />
+                <button type="submit" class="btn-primary">Evaluar Aleación ⚛</button>
+              </div>
+              <span id="formulaErrorMsg" class="error-msg" hidden></span>
+            </div>
+
+            <div class="form-row">
+              <label for="inputProc">Ruta Termomecánica</label>
+              <select id="inputProc">
+                <option value="Fundición (Cast)">Fundición (Cast)</option>
+                <option value="Forjado / Deformado (Wrought)">Forjado / Deformado (Wrought)</option>
+                <option value="Recocido (Anneal)">Recocido (Anneal)</option>
+                <option value="Pulvimetalurgia (Powder)">Pulvimetalurgia (Powder)</option>
+              </select>
+            </div>
+
+            <div class="form-row">
+              <label for="inputTestMode">Modo de Solicitación</label>
+              <select id="inputTestMode">
+                <option value="Compresión (C)">Compresión Uniaxial (C)</option>
+                <option value="Tracción (T)">Tracción Uniaxial (T)</option>
+              </select>
+            </div>
+
+            <div class="form-row full">
+              <label for="inputTempRange">
+                Temperatura de Servicio / Ensayo: <strong id="inputTempLabel">25 °C</strong>
+              </label>
+              <input id="inputTempRange" type="range" min="-196" max="1400" step="5" value="25" />
+              <div class="range-ticks">
+                <span>-196 °C (N₂ líq.)</span>
+                <span>25 °C (Amb.)</span>
+                <span>600 °C</span>
+                <span>1000 °C</span>
+                <span>1400 °C</span>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <!-- Columna Derecha: Diagnóstico Físico y Predicción ML -->
+        <section class="designer-results">
+          <div class="panel-card prediction-hero">
+            <div class="pred-hero-top">
+              <div>
+                <span class="pred-kicker" id="predFamilyBadge">Familia Metalúrgica</span>
+                <h2 id="predPrettyFormula">Al 11.1% · Co 22.2% · Cr 22.2% · Fe 22.2% · Ni 22.2%</h2>
+              </div>
+              <span class="badge-pill" id="predZhangBadge">Solución Sólida</span>
+            </div>
+
+            <div class="pred-main-cards">
+              <div class="pred-metric-box">
+                <span class="pred-label">Límite Elástico Estimado (σ̂<sub>y</sub>)</span>
+                <strong class="pred-big-number" id="predYsValue">— MPa</strong>
+                <span class="pred-interval" id="predYsInterval">Intervalo P15–P85: —</span>
+              </div>
+              <div class="pred-metric-box">
+                <span class="pred-label">Resistencia Específica (σ̂<sub>y</sub> / ρ)</span>
+                <strong class="pred-big-number accent-emerald" id="predSpecValue">—</strong>
+                <span class="pred-interval" id="predDensityInfo">Densidad ROM: — g/cm³</span>
+              </div>
+            </div>
+
+            <!-- Barras de probabilidad de fase cristalina -->
+            <div class="phase-prob-section">
+              <div class="phase-prob-header">
+                <strong>Probabilidad Cristalográfica (ML Ensemble)</strong>
+                <span id="predGuoHint">Regla VEC de Guo: —</span>
+              </div>
+              <div id="phaseProbBars" class="prob-bars"></div>
+            </div>
+          </div>
+
+          <!-- 8 Tarjetas de Descriptores Hume-Rothery -->
+          <div class="hr-mini-grid" id="hrDescriptorsGrid"></div>
+
+          <!-- Curva Térmica Predicha (-196 °C a 1400 °C) -->
+          <div class="panel-card">
+            <div class="panel-header compact">
+              <div>
+                <h3>Curva Predicha de Retención Termomecánica (-196 °C a 1400 °C)</h3>
+                <p>Evolución estimada de σ̂<sub>y</sub> con banda de incertidumbre intercuartil [P15 – P85] del ensamble.</p>
+              </div>
+            </div>
+            <div class="canvas-wrap short">
+              <canvas id="canvasVirtualCurve"></canvas>
+            </div>
+          </div>
+
+          <!-- Top 5 Aleaciones Experimentales Vecinas -->
+          <div class="panel-card">
+            <div class="panel-header compact">
+              <div>
+                <h3>Aleaciones Experimentales Reales Más Similares (Borg et al.)</h3>
+                <p>Vecinos químicos por similitud coseno estequiométrica para validación experimental directa.</p>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table compact" id="neighborsTable">
+                <thead>
+                  <tr>
+                    <th>Fórmula Experimental</th>
+                    <th>Similitud</th>
+                    <th>Fase Real</th>
+                    <th>Temp (°C)</th>
+                    <th>σ<sub>y</sub> Real (MPa)</th>
+                    <th>Elong (%)</th>
+                    <th>Fuente</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PESTAÑA 05: VALIDACIÓN MACHINE LEARNING (GROUPKFOLD)                -->
+    <!-- =================================================================== -->
+    <section id="tab-ml" class="tab-panel" hidden>
+      <div class="ml-banner">
+        <div>
+          <h2>Evaluación Rigurosa sin Fuga Composicional (<code>GroupKFold</code> por Fórmula Química)</h2>
+          <p>
+            En bases de datos de materiales, evaluar con particiones aleatorias convencionales filtra la misma fórmula ensayada a distintas temperaturas entre entrenamiento y prueba. Aquí auditamos la capacidad real de descubrimiento agrupando estrictamente las <strong>630 fórmulas químicas únicas</strong> en pliegues disjuntos.
+          </p>
+        </div>
+        <div class="ml-kpi-pills" id="mlBenchmarkPills"></div>
+      </div>
+
+      <div class="chart-grid-2">
+        <section class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h2>Gráfico de Paridad Fuera de Muestra (σ<sub>y</sub> Experimental vs. Predicho)</h2>
+              <p>1,065 predicciones generadas estrictamente sobre composiciones químicas nunca vistas en entrenamiento (R² = 0.722).</p>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvasParity"></canvas>
+          </div>
+        </section>
+
+        <section class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h2>Importancia Física de Variables en el Ensamble</h2>
+              <p>La Temperatura Homóloga (T/T<sub>m</sub>) emerge autónomamente como el predictor físico #1 del límite elástico.</p>
+            </div>
+            <div class="segmented-switch">
+              <button type="button" class="seg-btn active" data-imp-target="ys">Límite Elástico (YS)</button>
+              <button type="button" class="seg-btn" data-imp-target="phase">Estructura Cristalina</button>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvasImportance"></canvas>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- Tooltip Flotante Compartido para Lienzos Científicos -->
+    <div id="chartTooltip" class="chart-tooltip" hidden></div>
+
+    <!-- Footer Sutil con Créditos Requeridos -->
+    <footer class="app-footer">
+      <div class="footer-left">
+        <span>Dataset base: <strong>C. K. H. Borg et al.</strong>, <em>Scientific Data</em> 7, 430 (2020) · Citrine Informatics</span>
+      </div>
+      <div class="footer-right">
+        <span>Autoría: <strong>Erick Basurto</strong> · Asistido con <strong>Google Antigravity (v2.43.0)</strong> impulsado por <strong>Gemini Carbon High</strong></span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="./data/mpea_bundle.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
